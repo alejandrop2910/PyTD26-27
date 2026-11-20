@@ -20,6 +20,7 @@ public class TresEnRaya {
             resultado = comprobarResultado(tablero);
             turno = cambiarTurno(turno);
         }
+        System.out.println("Partida acabada.");
     }
 
     public static void inicializarPartida() {
@@ -45,13 +46,13 @@ public class TresEnRaya {
             System.out.println();
         }
     }
-    public static boolean partidaAcabada() {return false;}
+    public static boolean partidaAcabada() {return (numTiradas == 9 || resultado != RESULTADOSPOSIBLES.EN_JUEGO);}
     public static void hacerTiradas(Scanner input, TURNOJUGADOR turno, VALORESPOSIBLES[][] t) {
         int fila, columna;
         do {
-            System.out.print("Indique la fila: ");
+            System.out.print("Indique la fila (0-2): ");
             fila = input.nextInt();
-            System.out.print("Indique la columna: ");
+            System.out.print("Indique la columna (0-2): ");
             columna = input.nextInt();
         } while (!tiradaValida(fila, columna, tablero));
         tablero[fila][columna] = (turno == TURNOJUGADOR.JUGADOR_A) ? VALORESPOSIBLES.CRUZ : VALORESPOSIBLES.CIRCULO;
@@ -62,6 +63,39 @@ public class TresEnRaya {
                 columna >= 0 && columna < 3 &&
                 t[fila][columna] == VALORESPOSIBLES.VACIO);
     }
-    public static RESULTADOSPOSIBLES comprobarResultado(VALORESPOSIBLES[][] t) {return RESULTADOSPOSIBLES.EN_JUEGO;}
-    public static TURNOJUGADOR cambiarTurno(TURNOJUGADOR turno) {return TURNOJUGADOR.JUGADOR_A;}
+    public static RESULTADOSPOSIBLES comprobarResultado(VALORESPOSIBLES[][] t) {
+        boolean ganarFila = false;
+        for(int f=0; f<tablero.length; f++) {
+            if (t[f][0] == t[f][1] &&
+                    t[f][1] == t[f][2] &&
+                    t[f][0] != VALORESPOSIBLES.VACIO)
+            {ganarFila = true;}
+        }
+
+        boolean ganarColumna = false;
+        for(int c=0; c<tablero.length; c++) {
+            if (t[0][c] == t[1][c] &&
+                    t[0][c] == t[2][c] &&
+                    t[0][c] != VALORESPOSIBLES.VACIO)
+            {ganarColumna = true;}
+        }
+
+        boolean ganarDiagonalA = false;
+        if (t[2][0] == t[1][1] && t[1][1] ==
+                t[0][2] && t[2][0] != VALORESPOSIBLES.VACIO)
+        {ganarDiagonalA = true;}
+
+        boolean ganarDiagonalD = false;
+        if (t[0][0] == t[1][1] && t[1][1] ==
+                t[2][2] && t[0][0]
+                != VALORESPOSIBLES.VACIO)
+        {ganarDiagonalD = true;}
+
+        if (ganarFila || ganarColumna || ganarDiagonalA || ganarDiagonalD) {return RESULTADOSPOSIBLES.GANADOR_A;}
+        else {return RESULTADOSPOSIBLES.EN_JUEGO;}
+    }
+    public static TURNOJUGADOR cambiarTurno(TURNOJUGADOR turno) {
+        if (turno == TURNOJUGADOR.JUGADOR_A) {return TURNOJUGADOR.JUGADOR_B;}
+        else {return TURNOJUGADOR.JUGADOR_A;}
+    }
 }
