@@ -9,7 +9,7 @@ public class TresEnRaya2 {
     public enum TURNOJUGADOR {JUGADOR_A, JUGADOR_B}
     public static TURNOJUGADOR turno;
     public static int numTiradas;
-    public static final int DIMENSIONES_TABLERO = 4;
+    public static final int DIMENSIONES_TABLERO = 3;
 
     static void main() {
         Scanner input = new Scanner(System.in);
@@ -39,8 +39,8 @@ public class TresEnRaya2 {
                 System.out.print("|");
                 switch(tablero[i][j]) {
                     case VACIO  : System.out.print(" "); break;
-                    case CRUZ   : System.out.print("X"); break;
-                    case CIRCULO: System.out.print("O");
+                    case CRUZ   : System.out.print("╳"); break;
+                    case CIRCULO: System.out.print('⭕');
                 }
                 if (j == tablero[0].length - 1) {System.out.print("|");}
             }
@@ -52,8 +52,8 @@ public class TresEnRaya2 {
     public static void hacerTiradas(Scanner input, TURNOJUGADOR turno, VALORESPOSIBLES[][] tablero) {
         int fila, columna;
         do {
-            fila = pedir("Indica la fila: (0-2)", input);
-            columna = pedir("Indica la columna: (0-2)", input);
+            fila = pedir("Indica la fila: ", input);
+            columna = pedir("Indica la columna: ", input);
         } while (!tiradaValida(fila, columna, tablero));
         tablero[fila][columna] = (turno == TURNOJUGADOR.JUGADOR_A) ? VALORESPOSIBLES.CRUZ : VALORESPOSIBLES.CIRCULO;
         numTiradas++;
@@ -69,9 +69,9 @@ public class TresEnRaya2 {
     }
     public static RESULTADOSPOSIBLES comprobarResultado(VALORESPOSIBLES[][] tablero) {
         boolean ganarFila = false;
-        for (int fila = 0; fila < TresEnRaya2.tablero.length; fila++) {
+        for(int fila = 0; fila < TresEnRaya2.tablero.length; fila++) {
             boolean bool = true;
-            for (int columna = 0; columna<tablero.length-1; columna++) {
+            for(int columna = 0; columna<tablero.length-1; columna++) {
                 bool = bool && (tablero[fila][columna] == tablero[fila][columna + 1] &&
                         tablero[fila][columna] != VALORESPOSIBLES.VACIO);
             }
@@ -79,12 +79,11 @@ public class TresEnRaya2 {
         }
 
         boolean ganarColumna = false;
-        for (int columna = 0; columna < TresEnRaya2.tablero.length-1; columna++) {
+        for(int columna = 0; columna < TresEnRaya2.tablero.length-1; columna++) {
             boolean bool = true;
-            for (int fila = 0; fila < tablero.length; fila++) {
+            for(int fila = 0; fila < tablero.length-1; fila++) {
                 bool = bool && (tablero[fila][columna] == tablero[fila + 1][columna] &&
                         tablero[fila][columna] != VALORESPOSIBLES.VACIO);
-                ganarColumna = true;
             }
             ganarColumna = bool || ganarColumna;
         }
@@ -102,7 +101,9 @@ public class TresEnRaya2 {
         }
         boolean ganarDiagonalD = bDD;
 
-        if (ganarFila || ganarColumna || ganarDiagonalA || ganarDiagonalD) {return RESULTADOSPOSIBLES.GANADOR_A;}
+        if (ganarFila || ganarColumna || ganarDiagonalA || ganarDiagonalD) {
+            return (turno==TURNOJUGADOR.JUGADOR_A) ? RESULTADOSPOSIBLES.GANADOR_A : RESULTADOSPOSIBLES.GANADOR_B;
+        }
         else if (numTiradas == tablero.length * tablero.length) {return RESULTADOSPOSIBLES.EMPATE;}
         else {return RESULTADOSPOSIBLES.EN_JUEGO;}
     }
