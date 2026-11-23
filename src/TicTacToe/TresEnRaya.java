@@ -2,13 +2,14 @@ package TicTacToe;
 import java.util.Scanner;
 
 public class TresEnRaya {
-    public enum VALORESPOSIBLES {VACIO, CIRCULO, CRUZ};
+    public enum VALORESPOSIBLES {VACIO, CIRCULO, CRUZ}
     public static VALORESPOSIBLES[][] tablero;
-    public enum RESULTADOSPOSIBLES {EN_JUEGO, GANADOR_A, GANADOR_B, EMPATE};
+    public enum RESULTADOSPOSIBLES {EN_JUEGO, GANADOR_A, GANADOR_B, EMPATE}
     public static RESULTADOSPOSIBLES resultado;
-    public enum TURNOJUGADOR {JUGADOR_A, JUGADOR_B};
+    public enum TURNOJUGADOR {JUGADOR_A, JUGADOR_B}
     public static TURNOJUGADOR turno;
     public static int numTiradas;
+    public static final int DIMENSIONES_TABLERO = 4;
 
     static void main() {
         Scanner input = new Scanner(System.in);
@@ -20,11 +21,11 @@ public class TresEnRaya {
             resultado = comprobarResultado(tablero);
             turno = cambiarTurno(turno);
         }
-        System.out.println("Partida acabada.");
+        mostrarResultado(resultado);
     }
 
     public static void inicializarPartida() {
-        tablero = new VALORESPOSIBLES[3][3];
+        tablero = new VALORESPOSIBLES[DIMENSIONES_TABLERO][DIMENSIONES_TABLERO];
         for(int i=0; i<tablero.length; i++) {
             for(int j=0; j<tablero[0].length; j++) {tablero[i][j] = VALORESPOSIBLES.VACIO;}
         }
@@ -32,70 +33,86 @@ public class TresEnRaya {
         turno = TURNOJUGADOR.JUGADOR_A;
         numTiradas = 0;
     }
-    public static void mostrarTablero(VALORESPOSIBLES[][] t) {
-        for(int i=0; i<t.length; i++) {
-            for(int j=0; j<t[0].length; j++) {
+    public static void mostrarTablero(VALORESPOSIBLES[][] tablero) {
+        for(int i=0; i<tablero.length; i++) {
+            for(int j=0; j<tablero[0].length; j++) {
                 System.out.print("|");
-                switch(t[i][j]) {
+                switch(tablero[i][j]) {
                     case VACIO  : System.out.print(" "); break;
                     case CRUZ   : System.out.print("X"); break;
                     case CIRCULO: System.out.print("O");
                 }
-                if (j == t[0].length - 1) {System.out.print("|");}
+                if (j == tablero[0].length - 1) {System.out.print("|");}
             }
             System.out.println();
         }
     }
-    public static boolean partidaAcabada() {return (numTiradas == 9 || resultado != RESULTADOSPOSIBLES.EN_JUEGO);}
-    public static void hacerTiradas(Scanner input, TURNOJUGADOR turno, VALORESPOSIBLES[][] t) {
+    public static boolean partidaAcabada() {return (numTiradas == tablero.length * tablero[0].length ||
+            resultado != RESULTADOSPOSIBLES.EN_JUEGO);}
+    public static void hacerTiradas(Scanner input, TURNOJUGADOR turno, VALORESPOSIBLES[][] tablero) {
         int fila, columna;
         do {
-            System.out.print("Indique la fila (0-2): ");
-            fila = input.nextInt();
-            System.out.print("Indique la columna (0-2): ");
-            columna = input.nextInt();
+            fila = pedir("Indica la fila: (0-2)", input);
+            columna = pedir("Indica la columna: (0-2)", input);
         } while (!tiradaValida(fila, columna, tablero));
         tablero[fila][columna] = (turno == TURNOJUGADOR.JUGADOR_A) ? VALORESPOSIBLES.CRUZ : VALORESPOSIBLES.CIRCULO;
         numTiradas++;
     }
-    public static boolean tiradaValida(int fila, int columna, VALORESPOSIBLES[][] t) {
-        return (fila >= 0 && fila < 3 &&
-                columna >= 0 && columna < 3 &&
-                t[fila][columna] == VALORESPOSIBLES.VACIO);
+    public static int pedir(String mensaje, Scanner input) {
+        System.out.print(mensaje);
+        return input.nextInt();
     }
-    public static RESULTADOSPOSIBLES comprobarResultado(VALORESPOSIBLES[][] t) {
+    public static boolean tiradaValida(int fila, int columna, VALORESPOSIBLES[][] tablero) {
+        return (fila >= 0 && fila < tablero.length &&
+                columna >= 0 && columna < tablero.length &&
+                tablero[fila][columna] == VALORESPOSIBLES.VACIO);
+    }
+    public static RESULTADOSPOSIBLES comprobarResultado(VALORESPOSIBLES[][] tablero) {
         boolean ganarFila = false;
-        for(int f=0; f<tablero.length; f++) {
-            if (t[f][0] == t[f][1] &&
-                    t[f][1] == t[f][2] &&
-                    t[f][0] != VALORESPOSIBLES.VACIO)
-            {ganarFila = true;}
+        for (int fila = 0; fila < TresEnRaya.tablero.length; fila++) {
+            boolean bool = true;
+            for (int columna = 0; columna<tablero.length-1; columna++) {
+                bool = bool && (tablero[fila][columna] == tablero[fila][columna + 1] &&
+                        tablero[fila][columna] != VALORESPOSIBLES.VACIO);
+            }
+            ganarFila = bool || ganarFila;
         }
 
         boolean ganarColumna = false;
-        for(int c=0; c<tablero.length; c++) {
-            if (t[0][c] == t[1][c] &&
-                    t[0][c] == t[2][c] &&
-                    t[0][c] != VALORESPOSIBLES.VACIO)
-            {ganarColumna = true;}
+        for (int columna = 0; columna < TresEnRaya.tablero.length-1; columna++) {
+            boolean bool = true;
+            for (int fila = 0; fila < tablero.length; fila++) {
+                bool = bool && (tablero[fila][columna] == tablero[fila + 1][columna] &&
+                        tablero[fila][columna] != VALORESPOSIBLES.VACIO);
+                ganarColumna = true;
+            }
+            ganarColumna = bool || ganarColumna;
         }
 
-        boolean ganarDiagonalA = false;
-        if (t[2][0] == t[1][1] && t[1][1] ==
-                t[0][2] && t[2][0] != VALORESPOSIBLES.VACIO)
-        {ganarDiagonalA = true;}
+        boolean bDA = true;
+        for(int columna=0, fila = tablero.length-1; columna<tablero.length; columna++, fila--) {
+            bDA = bDA && (tablero[fila][columna] == tablero[fila-1][columna+1] &&
+                    tablero[fila][columna] != VALORESPOSIBLES.VACIO);
+        }
+        boolean ganarDiagonalA = bDA;
 
-        boolean ganarDiagonalD = false;
-        if (t[0][0] == t[1][1] && t[1][1] ==
-                t[2][2] && t[0][0]
-                != VALORESPOSIBLES.VACIO)
-        {ganarDiagonalD = true;}
+        boolean bDD = true;
+        for(int i=0; i<tablero.length; i++) {
+            bDD = bDD && (tablero[i][i] == tablero[0][0] && tablero[i][i] != VALORESPOSIBLES.VACIO);
+        }
+        boolean ganarDiagonalD = bDD;
 
         if (ganarFila || ganarColumna || ganarDiagonalA || ganarDiagonalD) {return RESULTADOSPOSIBLES.GANADOR_A;}
+        else if (numTiradas == tablero.length * tablero.length) {return RESULTADOSPOSIBLES.EMPATE;}
         else {return RESULTADOSPOSIBLES.EN_JUEGO;}
     }
     public static TURNOJUGADOR cambiarTurno(TURNOJUGADOR turno) {
         if (turno == TURNOJUGADOR.JUGADOR_A) {return TURNOJUGADOR.JUGADOR_B;}
         else {return TURNOJUGADOR.JUGADOR_A;}
+    }
+    public static void mostrarResultado(RESULTADOSPOSIBLES res) {
+        if (res == RESULTADOSPOSIBLES.EMPATE) {System.out.println("Empate, no hay ganadores.");}
+        else if (res == RESULTADOSPOSIBLES.GANADOR_A) {System.out.println("El ganador es Jugador A.");}
+        else if (res == RESULTADOSPOSIBLES.GANADOR_B) {System.out.println("El ganador es Jugador B:");}
     }
 }
