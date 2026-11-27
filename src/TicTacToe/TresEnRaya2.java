@@ -9,11 +9,11 @@ public class TresEnRaya2 {
     public enum TURNOJUGADOR {JUGADOR_A, JUGADOR_B}
     public static TURNOJUGADOR turno;
     public static int numTiradas;
-    public static final int DIMENSIONES_TABLERO = 3;
+    public static int DIMENSIONES_TABLERO;
 
     static void main() {
         Scanner input = new Scanner(System.in);
-        inicializarPartida();
+        configuracionPartida();
         mostrarTablero(tablero);
         while (!partidaAcabada()) {
             hacerTiradas(input, turno, tablero);
@@ -22,6 +22,15 @@ public class TresEnRaya2 {
             turno = cambiarTurno(turno);
         }
         mostrarResultado(resultado);
+    }
+
+    public static void configuracionPartida() {
+        System.out.println("¡Bienvenido/a a TicTacToe! A continuación, elija como desea configurar su partida.");
+        System.out.print("Elija la dimensión del tablero de juego (mínimo 3x3):  ");
+        Scanner input = new Scanner(System.in);
+        DIMENSIONES_TABLERO = input.nextInt();
+        if (DIMENSIONES_TABLERO >= 3) inicializarPartida();
+        else {System.out.println("Dimensiones no aceptadas.");}
     }
 
     public static void inicializarPartida() {
