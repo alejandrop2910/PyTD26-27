@@ -9,11 +9,11 @@ public class TresEnRaya {
     public enum TURNOJUGADOR {JUGADOR_A, JUGADOR_B}
     public static TURNOJUGADOR turno;
     public static int numTiradas;
-    public static final int DIMENSIONES_TABLERO = 4;
+    public static int DIMENSIONES_TABLERO;
 
     static void main() {
         Scanner input = new Scanner(System.in);
-        inicializarPartida();
+        configuracionPartida();
         mostrarTablero(tablero);
         while (!partidaAcabada()) {
             hacerTiradas(input, turno, tablero);
@@ -22,6 +22,15 @@ public class TresEnRaya {
             turno = cambiarTurno(turno);
         }
         mostrarResultado(resultado);
+    }
+
+    public static void configuracionPartida() {
+        System.out.println("¡Bienvenido/a a TicTacToe! A continuación, elija como desea configurar su partida.");
+        System.out.print("Elija la dimensión del tablero de juego (mínimo 3x3):  ");
+        Scanner input = new Scanner(System.in);
+        DIMENSIONES_TABLERO = input.nextInt();
+        if (DIMENSIONES_TABLERO >= 3) inicializarPartida();
+        else {System.out.println("Dimensiones no aceptadas.");}
     }
 
     public static void inicializarPartida() {
@@ -39,8 +48,8 @@ public class TresEnRaya {
                 System.out.print("|");
                 switch(tablero[i][j]) {
                     case VACIO  : System.out.print(" "); break;
-                    case CRUZ   : System.out.print("X"); break;
-                    case CIRCULO: System.out.print("O");
+                    case CRUZ   : System.out.print("╳"); break;
+                    case CIRCULO: System.out.print('⭕');
                 }
                 if (j == tablero[0].length - 1) {System.out.print("|");}
             }
@@ -51,9 +60,10 @@ public class TresEnRaya {
             resultado != RESULTADOSPOSIBLES.EN_JUEGO);}
     public static void hacerTiradas(Scanner input, TURNOJUGADOR turno, VALORESPOSIBLES[][] tablero) {
         int fila, columna;
+        System.out.println("Turno: " + turno);
         do {
-            fila = pedir("Indica la fila: (0-2)", input);
-            columna = pedir("Indica la columna: (0-2)", input);
+            fila = pedir("Indica la fila: ", input);
+            columna = pedir("Indica la columna: ", input);
         } while (!tiradaValida(fila, columna, tablero));
         tablero[fila][columna] = (turno == TURNOJUGADOR.JUGADOR_A) ? VALORESPOSIBLES.CRUZ : VALORESPOSIBLES.CIRCULO;
         numTiradas++;
@@ -69,9 +79,9 @@ public class TresEnRaya {
     }
     public static RESULTADOSPOSIBLES comprobarResultado(VALORESPOSIBLES[][] tablero) {
         boolean ganarFila = false;
-        for (int fila = 0; fila < TresEnRaya.tablero.length; fila++) {
+        for(int fila = 0; fila < TresEnRaya.tablero.length; fila++) {
             boolean bool = true;
-            for (int columna = 0; columna<tablero.length-1; columna++) {
+            for(int columna = 0; columna<tablero.length-1; columna++) {
                 bool = bool && (tablero[fila][columna] == tablero[fila][columna + 1] &&
                         tablero[fila][columna] != VALORESPOSIBLES.VACIO);
             }
@@ -79,12 +89,11 @@ public class TresEnRaya {
         }
 
         boolean ganarColumna = false;
-        for (int columna = 0; columna < TresEnRaya.tablero.length-1; columna++) {
+        for(int columna = 0; columna < TresEnRaya.tablero.length-1; columna++) {
             boolean bool = true;
-            for (int fila = 0; fila < tablero.length; fila++) {
+            for(int fila = 0; fila < tablero.length-1; fila++) {
                 bool = bool && (tablero[fila][columna] == tablero[fila + 1][columna] &&
                         tablero[fila][columna] != VALORESPOSIBLES.VACIO);
-                ganarColumna = true;
             }
             ganarColumna = bool || ganarColumna;
         }
@@ -102,7 +111,9 @@ public class TresEnRaya {
         }
         boolean ganarDiagonalD = bDD;
 
-        if (ganarFila || ganarColumna || ganarDiagonalA || ganarDiagonalD) {return RESULTADOSPOSIBLES.GANADOR_A;}
+        if (ganarFila || ganarColumna || ganarDiagonalA || ganarDiagonalD) {
+            return (turno==TURNOJUGADOR.JUGADOR_A) ? RESULTADOSPOSIBLES.GANADOR_A : RESULTADOSPOSIBLES.GANADOR_B;
+        }
         else if (numTiradas == tablero.length * tablero.length) {return RESULTADOSPOSIBLES.EMPATE;}
         else {return RESULTADOSPOSIBLES.EN_JUEGO;}
     }
@@ -110,6 +121,7 @@ public class TresEnRaya {
         if (turno == TURNOJUGADOR.JUGADOR_A) {return TURNOJUGADOR.JUGADOR_B;}
         else {return TURNOJUGADOR.JUGADOR_A;}
     }
+
     public static void mostrarResultado(RESULTADOSPOSIBLES res) {
         if (res == RESULTADOSPOSIBLES.EMPATE) {System.out.println("Empate, no hay ganadores.");}
         else if (res == RESULTADOSPOSIBLES.GANADOR_A) {System.out.println("El ganador es Jugador A.");}
